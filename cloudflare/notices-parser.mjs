@@ -38,6 +38,20 @@ function resolveUrl(href, baseUrl) {
   }
 }
 
+const DATE_RE = /\b((?:20)?\d{2}[.\-]\d{1,2}[.\-]\d{1,2})\b/;
+
+// start~end 구간(링크)을 감싸는 <tr>…</tr> 를 돌려준다. 표 안이 아니면 null.
+function findRow(html, start, end) {
+  const lower = html.toLowerCase();
+  const rowStart = lower.lastIndexOf('<tr', start);
+  if (rowStart < 0) return null;
+  const closedBefore = lower.indexOf('</tr>', rowStart);
+  if (closedBefore >= 0 && closedBefore < start) return null; // 이미 닫힌 행 → 링크는 표 밖
+  const rowEnd = lower.indexOf('</tr>', end);
+  if (rowEnd < 0 || rowEnd - rowStart > 20000) return null;
+  return html.slice(rowStart, rowEnd);
+}
+
 export function parseNoticesFromHtml(html, pageUrl) {
   const results = [];
   const seen = new Set();
@@ -45,9 +59,10 @@ export function parseNoticesFromHtml(html, pageUrl) {
   let match;
 
   while ((match = linkRegex.exec(html)) !== null) {
-    const href = match[1];
-    if (!/yc-notice\.do/i.test(href) && !/articleNo=\d+/i.test(href)) continue;
-    if (/mode=list/i.test(href) && !/articleNo=\d+/i.test(href)) continue;
+    const href = match[1].replace(/&amp;/g, '&'); // HTML 안의 &amp; → 실제 주소의 &
+    // 실제 공지 글 링크에는 항상 articleNo 가 붙는다.
+    // (상단 메뉴 '연암광장'처럼 yc-notice.do 로만 가는 링크는 공지가 아니므로 버린다)
+    if (!/articleNo=\d+/i.test(href)) continue;
 
     const title = stripTags(match[2]);
     if (!title || title.length < 2 || title.length > 200) continue;
@@ -57,13 +72,14 @@ export function parseNoticesFromHtml(html, pageUrl) {
     if (seen.has(fullUrl)) continue;
     seen.add(fullUrl);
 
-    // 날짜는 보통 제목 뒤 칸에 있으므로 링크 뒤를 먼저 보고, 없을 때만 앞을 본다.
-    // (예전에는 앞 200자부터 한 번에 찾아서, 행이 짧으면 윗줄 공지의 날짜를 가져오는 문제가 있었다)
-    const DATE_RE = /\b((?:20)?\d{2}[.\-]\d{1,2}[.\-]\d{1,2})\b/;
+    // 날짜(예: 26.12.01)는 공지가 들어 있는 표의 행(<tr>) 안에 있다. 제목과 날짜 사이에
+    // 태그가 많아 글자 수로 자르면 놓치므로, 행 전체에서 찾는다.
+    // 표가 아닌 구조면 링크 뒤(넉넉히) → 링크 앞 순서로 찾는다.
     const end = match.index + match[0].length;
-    const after = stripTags(html.slice(end, end + 400));
-    const before = stripTags(html.slice(Math.max(0, match.index - 200), match.index));
-    const dateMatch = after.match(DATE_RE) || before.match(DATE_RE);
+    const row = findRow(html, match.index, end);
+    const after = stripTags(html.slice(end, end + 1500));
+    const before = stripTags(html.slice(Math.max(0, match.index - 300), match.index));
+    const dateMatch = (row && stripTags(row).match(DATE_RE)) || after.match(DATE_RE) || before.match(DATE_RE);
     let date = '';
     if (dateMatch) {
       const parts = dateMatch[1].replace(/\./g, '-').split('-');
