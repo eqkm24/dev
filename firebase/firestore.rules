@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// 컨트롤A 동기화 저장소
+// 문서: sync/{동기화 ID}  →  { rev: int, updatedAt: timestamp, data: { classes, tasks, academic, clubs, notes, notices } }
+//
+// 기존 Node 서버와 같은 방식: "동기화 ID를 아는 사람만 읽고 쓸 수 있다".
+// - ID 목록 조회(list)는 막아서 남의 ID를 훑어볼 수 없게 한다.
+// - 삭제는 막는다.
+// - rev 는 1부터 시작해 1씩만 올라가야 한다 (동시 저장 충돌 방지).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validId(id) {
+      return id.matches('^[A-Za-z0-9_-]{8,64}$');
+    }
+
+    function smallList(v) {
+      return v is list && v.size() <= 2000;
+    }
+
+    function validEntry() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['rev', 'updatedAt', 'data'])
+        && d.keys().hasAll(['rev', 'updatedAt', 'data'])
+        && d.rev is int
+        && d.updatedAt == request.time
+        && d.data is map
+        && d.data.keys().hasOnly(['classes', 'tasks', 'academic', 'clubs', 'notes', 'notices'])
+        && smallList(d.data.get('classes', []))
+        && smallList(d.data.get('tasks', []))
+        && smallList(d.data.get('academic', []))
+        && smallList(d.data.get('clubs', []))
+        && smallList(d.data.get('notes', []))
+        && smallList(d.data.get('notices', []));
+    }
+
+    match /sync/{syncId} {
+      allow get: if validId(syncId);
+      allow list: if false;
+      allow create: if validId(syncId) && validEntry() && request.resource.data.rev == 1;
+      allow update: if validId(syncId) && validEntry() && request.resource.data.rev == resource.data.rev + 1;
+      allow delete: if false;
+    }
+
+    // 그 외 모든 경로는 차단
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

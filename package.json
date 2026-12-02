@@ -1,0 +1,14 @@
+{
+  "name": "campus-life-assistant",
+  "version": "1.1.0",
+  "private": true,
+  "description": "컨트롤A - 시간표, 과제, 학사일정, 공지 관리 앱 (Cloudflare Pages + Firebase Firestore)",
+  "scripts": {
+    "dev": "npx wrangler@4 pages dev web --compatibility-date=2026-11-29",
+    "test": "node --test",
+    "deploy:rules": "cd firebase && npx firebase-tools deploy --only firestore:rules"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

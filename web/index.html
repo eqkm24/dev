@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>연암 캠퍼스 라이프 | Campus Life Assistant</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/features.css" />
+  <link rel="stylesheet" href="css/overlays.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#dashboard" onclick="switchTab('dashboard'); return false;" class="brand">
+        <span class="emblem">Y</span>
+        연암 캠퍼스 라이프
+      </a>
+      <nav class="gnb" aria-label="주 메뉴">
+        <ul>
+          <li><a href="#dashboard" id="nav-dashboard" class="nav-item active" onclick="switchTab('dashboard'); return false;">대시보드</a></li>
+          <li><a href="#timetable" id="nav-timetable" class="nav-item" onclick="switchTab('timetable'); return false;">시간표</a></li>
+          <li><a href="#tasks" id="nav-tasks" class="nav-item" onclick="switchTab('tasks'); return false;">과제 관리</a></li>
+          <li><a href="#academic" id="nav-academic" class="nav-item" onclick="switchTab('academic'); return false;">학사 일정</a></li>
+          <li><a href="#clubs" id="nav-clubs" class="nav-item" onclick="switchTab('clubs'); return false;">동아리</a></li>
+          <li><a href="#notes" id="nav-notes" class="nav-item" onclick="switchTab('notes'); return false;">강의노트</a></li>
+          <li><a href="#notices" id="nav-notices" class="nav-item" onclick="switchTab('notices'); return false;">공지사항</a></li>
+          <li><a href="#sync" id="nav-sync" class="nav-item" onclick="switchTab('sync'); return false;">동기화/백업</a></li>
+        </ul>
+      </nav>
+      <button type="button" onclick="toggleModal('note-modal', true)" class="btn btn-line note-open">
+        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+        새 노트
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-bar container">
+    <span class="mobile-brand"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Campus Life Assistant</span>
+    <label for="mobile-tab-select" class="sr-only">메뉴 선택</label>
+    <select id="mobile-tab-select" onchange="switchTab(this.value)">
+      <option value="dashboard">대시보드</option>
+      <option value="timetable">시간표</option>
+      <option value="tasks">과제 관리</option>
+      <option value="academic">학사 일정</option>
+      <option value="clubs">동아리</option>
+      <option value="notes">강의노트</option>
+      <option value="notices">공지사항</option>
+      <option value="sync">동기화/백업</option>
+    </select>
+  </div>
+
+  <main class="content">
+
+    <section id="tab-dashboard" class="tab-content section">
+      <div class="container page">
+        <div class="page-top">
+          <div>
+            <p class="eyebrow">2026학년도 2학기 · 캠퍼스 대시보드</p>
+            <h1 class="page-title">대시보드</h1>
+            <p class="page-desc">오늘의 학사 일정과 수업, 과제 마감 현황입니다.</p>
+          </div>
+          <span class="date-badge" id="current-date-badge">오늘</span>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card panel">
+            <div class="panel-head">
+              <h2><i class="fa-regular fa-clock" aria-hidden="true"></i> 오늘 수업</h2>
+              <span class="muted" id="today-day-name">--요일</span>
+            </div>
+            <div id="dashboard-today-classes" class="stack-list">
+              <p class="empty">오늘 예정된 수업이 없습니다.</p>
+            </div>
+          </div>
+
+          <div class="card panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-fire" aria-hidden="true"></i> 마감 임박 과제</h2>
+              <button type="button" onclick="switchTab('tasks')" class="link-btn">전체보기</button>
+            </div>
+            <div id="dashboard-urgent-tasks" class="stack-list">
+              <p class="empty">마감 임박 과제가 없습니다.</p>
+            </div>
+          </div>
+
+          <div class="card panel">
+            <div class="panel-head">
+              <h2><i class="fa-regular fa-calendar" aria-hidden="true"></i> 다가오는 학사일정</h2>
+              <button type="button" onclick="switchTab('academic')" class="link-btn">전체보기</button>
+            </div>
+            <div id="dashboard-academic-events" class="stack-list">
+              <p class="empty">등록된 학사일정이 없습니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-timetable" class="tab-content section hidden">
+      <div class="container page">
+        <div class="page-top">
+          <div>
+            <p class="eyebrow">홈 › 시간표</p>
+            <h1 class="page-title">시간표 관리</h1>
+            <p class="page-desc">강의 정보를 등록하고 시간표 겹침 여부를 확인하세요.</p>
+          </div>
+          <button type="button" onclick="toggleModal('class-modal', true)" class="btn btn-primary">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> 수업 추가
+          </button>
+        </div>
+
+        <div class="card panel">
+          <div class="table-wrap">
+            <div class="tt-board">
+              <div class="tt-head">
+                <div>교시 / 시간</div>
+                <div>월</div>
+                <div>화</div>
+                <div>수</div>
+                <div>목</div>
+                <div>금</div>
+              </div>
+              <div id="timetable-grid" class="tt-body"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-tasks" class="tab-content section hidden">
+      <div class="container page">
+        <div class="page-top">
+          <div>
+            <p class="eyebrow">홈 › 과제 관리</p>
+            <h1 class="page-title">과제 관리 (D-Day)</h1>
+            <p class="page-desc">과제를 등록하고 제출 마감일을 관리하세요.</p>
+          </div>
+          <button type="button" onclick="toggleModal('task-modal', true)" class="btn btn-primary">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> 과제 등록
+          </button>
+        </div>
+
+        <div class="card list-card">
+          <div class="list-card-head">
+            <span>과제 목록</span>
+            <span id="task-count">총 0개</span>
+          </div>
+          <div id="task-list" class="divided-list">
+            <p class="empty">등록된 과제가 없습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-academic" class="tab-content section hidden">
+      <div class="container page">
+        <div class="page-top">
+          <div>
+            <p class="eyebrow">홈 › 학사 일정</p>
+            <h1 class="page-title">학사 일정</h1>
+            <p class="page-desc">시험, 축제, 휴강 등 주요 학사 일정을 기록하세요.</p>
+          </div>
+          <button type="button" onclick="toggleModal('academic-modal', true)" class="btn btn-primary">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> 일정 추가
+          </button>
+        </div>
+
+        <div class="two-col-grid" id="academic-list">
+          <p class="empty col-span-2">등록된 학사 일정이 없습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-clubs" class="tab-content section hidden">
+      <div class="container page">
+        <div class="page-top">
+          <div>
+            <p class="eyebrow">홈 › 동아리 정보</p>
+            <h1 class="page-title">동아리 정보</h1>
+            <p class="page-desc">동아리 소개 및 모임 일정을 확인하세요.</p>
+          </div>
+          <button type="button" onclick="toggleModal('club-modal', true)" class="btn btn-primary">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> 동아리 등록
+          </button>
+        </div>
+
+        <div class="three-col-grid" id="club-list">
+          <p class="empty col-span-3">등록된 동아리 정보가 없습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-notes" class="tab-content section hidden">
+      <div class="container page">
+        <div class="page-top">
+          <div>
+            <p class="eyebrow">홈 › 강의노트</p>
+            <h1 class="page-title">강의노트 &amp; 메모장</h1>
+            <p class="page-desc">수업 요약 노트나 개인 메모를 간편하게 저장하세요.</p>
+          </div>
+          <button type="button" onclick="toggleModal('note-modal', true)" class="btn btn-primary">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> 노트 작성
+          </button>
+        </div>
+
+        <div class="three-col-grid" id="note-list">
+          <p class="empty col-span-3">작성된 강의노트가 없습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-notices" class="tab-content section hidden">
+      <div class="container page">
+        <div class="page-top">
+          <div>
+            <p class="eyebrow">홈 › 공지사항</p>
+            <h1 class="page-title">학교 공지사항</h1>
+            <p class="page-desc">연암공과대학교 공지사항 불러오기 및 직접 공지 등록</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" onclick="toggleModal('notice-modal', true)" class="btn btn-primary btn-sm">
+              <i class="fa-solid fa-plus" aria-hidden="true"></i> 공지 등록
+            </button>
+            <button type="button" onclick="loadNoticesApi()" class="btn btn-dark btn-sm">
+              <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> 새로고침
+            </button>
+          </div>
+        </div>
+
+        <div class="card panel">
+          <div class="notice-banner" id="notice-status-banner">
+            <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+            <span>직접 등록한 공지와 연암공과대학교 공지 목록을 함께 표시합니다.</span>
+          </div>
+          <div id="notice-list" class="divided-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-sync" class="tab-content section hidden">
+      <div class="container page">
+        <div class="page-top">
+          <div>
+            <p class="eyebrow">홈 › 동기화 / 백업</p>
+            <h1 class="page-title">동기화 / 백업</h1>
+            <p class="page-desc">로그인 없이 동기화 ID 하나로 여러 기기의 데이터를 연결합니다.</p>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card panel sync-card">
+            <h3><i class="fa-solid fa-key" aria-hidden="true"></i> 내 동기화 ID</h3>
+            <p class="muted">이 ID는 자동으로 만들어졌습니다. 다른 기기에서 이 ID를 입력하면 같은 데이터가 연결됩니다.</p>
+            <div class="input-row">
+              <input type="text" id="sync-my-id" readonly class="mono-input" />
+              <button type="button" onclick="copySyncId()" class="btn btn-primary shrink-0">복사</button>
+            </div>
+
+            <div class="sync-custom-box">
+              <label for="sync-custom-input" class="muted">직접 코드 설정 (영문/숫자/-/_ 8~64자)</label>
+              <div class="input-row">
+                <input
+                  type="text"
+                  id="sync-custom-input"
+                  placeholder="원하는 ID 입력 (8~64자)"
+                  autocomplete="off"
+                  class="mono-input"
+                />
+                <button type="button" id="sync-set-code-btn" class="btn btn-primary shrink-0">코드 설정</button>
+                <button type="button" id="sync-issue-code-btn" class="btn btn-soft shrink-0">새 코드 발급</button>
+              </div>
+            </div>
+
+            <p id="sync-copy-msg" class="copy-msg"></p>
+            <p class="sync-warn">
+              <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+              ID를 아는 사람은 누구나 이 데이터를 볼 수 있습니다. 다른 사람에게 공유하지 마세요.
+            </p>
+            <p id="sync-status-detail" class="muted"></p>
+          </div>
+
+          <div class="card panel sync-card">
+            <h3><i class="fa-solid fa-link" aria-hidden="true"></i> 다른 기기의 데이터 불러오기</h3>
+            <p class="muted">기존 기기에 표시된 동기화 ID를 붙여넣고 연결하세요. 이 기기의 현재 데이터는 해당 ID의 데이터로 대체됩니다.</p>
+            <div class="input-row">
+              <input type="text" id="sync-user-id" placeholder="다른 기기의 동기화 ID 붙여넣기" autocomplete="off" class="mono-input" />
+              <button type="button" onclick="applySyncId()" class="btn btn-emerald shrink-0">연결</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card panel sync-card">
+          <h3><i class="fa-solid fa-file-export" aria-hidden="true"></i> 데이터 백업 / 복원</h3>
+          <p class="muted">JSON 파일로 내보내거나, 내보낸 파일에서 복원할 수 있습니다. 복원하면 현재 데이터가 대체됩니다.</p>
+          <div class="btn-row">
+            <button type="button" onclick="exportData()" class="btn btn-primary">내보내기</button>
+            <label class="btn btn-soft cursor-pointer">
+              가져오기
+              <input type="file" id="importFile" accept=".json,application/json" onchange="importData(event)" class="file-input-hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="class-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>수업 추가</h3>
+      <form id="class-form" onsubmit="addClass(event)" class="modal-form">
+        <label class="field">과목명
+          <input type="text" id="class-title" required placeholder="예: 자바스크립트 프로그래밍" />
+        </label>
+        <label class="field">강의실/교수님
+          <input type="text" id="class-location" placeholder="예: 302호 / 김교수" />
+        </label>
+        <div class="form-row-3">
+          <label class="field">요일
+            <select id="class-day">
+              <option value="1">월요일</option>
+              <option value="2">화요일</option>
+              <option value="3">수요일</option>
+              <option value="4">목요일</option>
+              <option value="5">금요일</option>
+            </select>
+          </label>
+          <label class="field">시작 교시
+            <select id="class-start">
+              <option value="1">1교시 (09:00)</option>
+              <option value="2">2교시 (10:00)</option>
+              <option value="3">3교시 (11:00)</option>
+              <option value="4">4교시 (12:00)</option>
+              <option value="5">5교시 (13:00)</option>
+              <option value="6">6교시 (14:00)</option>
+              <option value="7">7교시 (15:00)</option>
+              <option value="8">8교시 (16:00)</option>
+            </select>
+          </label>
+          <label class="field">종료 교시
+            <select id="class-end">
+              <option value="1">1교시 (09:50)</option>
+              <option value="2">2교시 (10:50)</option>
+              <option value="3">3교시 (11:50)</option>
+              <option value="4">4교시 (12:50)</option>
+              <option value="5">5교시 (13:50)</option>
+              <option value="6">6교시 (14:50)</option>
+              <option value="7">7교시 (15:50)</option>
+              <option value="8">8교시 (16:50)</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" onclick="toggleModal('class-modal', false)" class="btn btn-soft">취소</button>
+          <button type="submit" class="btn btn-primary">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="task-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>과제 등록</h3>
+      <form id="task-form" onsubmit="addTask(event)" class="modal-form">
+        <label class="field">과제명
+          <input type="text" id="task-title" required placeholder="예: 팀 프로젝트 킥오프 발표자료" />
+        </label>
+        <label class="field">관련 과목
+          <input type="text" id="task-subject" placeholder="예: 오픈소스 실습" />
+        </label>
+        <label class="field">마감일
+          <input type="date" id="task-date" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" onclick="toggleModal('task-modal', false)" class="btn btn-soft">취소</button>
+          <button type="submit" class="btn btn-primary">등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="academic-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>학사 일정 등록</h3>
+      <form id="academic-form" onsubmit="addAcademicEvent(event)" class="modal-form">
+        <label class="field">일정 제목
+          <input type="text" id="academic-title" required placeholder="예: 중간고사 기간" />
+        </label>
+        <label class="field">날짜
+          <input type="date" id="academic-date" required />
+        </label>
+        <label class="field">구분
+          <select id="academic-category">
+            <option value="시험">시험</option>
+            <option value="축제">축제/행사</option>
+            <option value="휴강">휴강/보강</option>
+            <option value="기타">기타</option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button type="button" onclick="toggleModal('academic-modal', false)" class="btn btn-soft">취소</button>
+          <button type="submit" class="btn btn-primary">등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="club-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>동아리 등록</h3>
+      <form id="club-form" onsubmit="addClub(event)" class="modal-form">
+        <label class="field">동아리명
+          <input type="text" id="club-name" required placeholder="예: 알골(Algorithm)" />
+        </label>
+        <label class="field">소개
+          <textarea id="club-desc" required rows="3" placeholder="동아리 활동 소개 및 목적"></textarea>
+        </label>
+        <label class="field">정기 모임 일정
+          <input type="text" id="club-schedule" placeholder="예: 매주 목요일 18:00" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" onclick="toggleModal('club-modal', false)" class="btn btn-soft">취소</button>
+          <button type="submit" class="btn btn-primary">등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="note-modal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-lg">
+      <h3>강의노트 및 메모 작성</h3>
+      <form id="note-form" onsubmit="addNote(event)" class="modal-form">
+        <label class="field">제목
+          <input type="text" id="note-title" required placeholder="예: 자바스크립트 변수 및 Scope 정리" />
+        </label>
+        <label class="field">내용
+          <textarea id="note-content" required rows="7" placeholder="수업 요약 내용이나 아이디어를 기록하세요."></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" onclick="toggleModal('note-modal', false)" class="btn btn-soft">취소</button>
+          <button type="submit" class="btn btn-primary">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="notice-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>공지사항 등록</h3>
+      <form id="notice-form" onsubmit="addNotice(event)" class="modal-form">
+        <label class="field">제목
+          <input type="text" id="notice-title" required placeholder="예: 학과 공지 전달사항" />
+        </label>
+        <label class="field">구분
+          <input type="text" id="notice-category" placeholder="예: 학사, 학과, 장학, 기타" />
+        </label>
+        <label class="field">날짜
+          <input type="date" id="notice-date" required />
+        </label>
+        <label class="field">링크 URL (선택)
+          <input type="url" id="notice-url" placeholder="https://www.yc.ac.kr/..." />
+        </label>
+        <div class="modal-actions">
+          <button type="button" onclick="toggleModal('notice-modal', false)" class="btn btn-soft">취소</button>
+          <button type="submit" class="btn btn-primary">등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p>Team Ctrl A · 데이터는 브라우저 및 연결된 동기화 ID 기준으로 저장됩니다</p>
+        <p>© 2026 Yonam 1-B · 서체: 본고딕 (Noto Sans KR)</p>
+      </div>
+      <span id="sync-status" class="footer-sync">준비 중...</span>
+    </div>
+  </footer>
+
+  <div class="fab-group">
+    <details class="settings" id="settings">
+      <summary class="fab" aria-label="설정">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </summary>
+
+      <div class="settings-panel" id="settings-panel" role="dialog" aria-label="화면 설정">
+        <div class="sp-head">
+          <h2>화면 설정</h2>
+          <p class="muted">색상과 글자 크기를 바꿀 수 있어요</p>
+        </div>
+
+        <div class="sp-group">
+          <h3>강조 색상</h3>
+          <div class="swatches" role="radiogroup" aria-label="강조 색상">
+            <label class="swatch" style="--sw:#0a4a9a"><input type="radio" name="accent" value="#0a4a9a" checked><span class="sr-only">블루</span></label>
+            <label class="swatch" style="--sw:#0f766e"><input type="radio" name="accent" value="#0f766e"><span class="sr-only">청록</span></label>
+            <label class="swatch" style="--sw:#5b3cc4"><input type="radio" name="accent" value="#5b3cc4"><span class="sr-only">보라</span></label>
+            <label class="swatch" style="--sw:#1f2530"><input type="radio" name="accent" value="#1f2530"><span class="sr-only">차콜</span></label>
+          </div>
+        </div>
+
+        <div class="sp-group">
+          <h3>글자 크기</h3>
+          <div class="size-pick" role="radiogroup" aria-label="글자 크기">
+            <label><input type="radio" name="fontsize" value="small"><span class="sz-s">가</span>작게</label>
+            <label><input type="radio" name="fontsize" value="normal" checked><span class="sz-m">가</span>보통</label>
+            <label><input type="radio" name="fontsize" value="large"><span class="sz-l">가</span>크게</label>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script src="js/constants.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/state.js"></script>
+  <script src="vendor/firebase/firebase-app-compat.js"></script>
+  <script src="vendor/firebase/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
